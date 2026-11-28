@@ -1,7 +1,94 @@
 <?php
+session_start();
 include 'conexion.php';
 
+$mensaje_error = "";
 $mensaje_exito = "";
+
+// -------------------------------------------------------------
+// 0. CONTROL DE LOGIN Y LOGOUT
+// -------------------------------------------------------------
+if (isset($_POST['intentar_login'])) {
+    $usuario = $_POST['usuario'];
+    $password = $_POST['password'];
+
+    // Credenciales de ejemplo (puedes cambiarlas o conectarlas a una tabla de usuarios en tu BD)
+    if ($usuario === 'admin' && $password === '1234') {
+        $_SESSION['autenticado'] = true;
+        $_SESSION['usuario'] = $usuario;
+        header("Location: index.php");
+        exit();
+    } else {
+        $mensaje_error = "Usuario o contraseña incorrectos. (Prueba: admin / 1234)";
+    }
+}
+
+if (isset($_GET['logout'])) {
+    session_destroy();
+    header("Location: index.php");
+    exit();
+}
+
+// Si no ha iniciado sesión, detenemos la carga del sistema y mostramos el Login
+if (!isset($_SESSION['autenticado']) || $_SESSION['autenticado'] !== true):
+?>
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | Sabor Ofertin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        wine: { DEFAULT: '#991b1b', hover: '#7f1d1d', light: '#fef2f2' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full flex items-center justify-center bg-slate-100 px-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+        <div class="text-center mb-8">
+            <img src="logo.png" alt="Logo" class="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-wine shadow-md" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'">
+            <h1 class="text-2xl font-extrabold text-slate-900">Sabor Ofertin</h1>
+            <p class="text-xs text-slate-500 uppercase tracking-widest mt-1">Inicia sesión para acceder al sistema</p>
+        </div>
+
+        <?php if (!empty($mensaje_error)): ?>
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl text-xs font-bold mb-4 text-center">
+            <?= $mensaje_error ?>
+        </div>
+        <?php endif; ?>
+
+        <form method="POST" class="flex flex-col gap-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Usuario</label>
+                <input type="text" name="usuario" placeholder="Ej. admin" required class="w-full px-4 py-3 border rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-wine">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+                <input type="password" name="password" placeholder="••••••••" required class="w-full px-4 py-3 border rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-wine">
+            </div>
+            <button type="submit" name="intentar_login" class="w-full bg-wine hover:bg-wine-hover text-white font-bold py-3 rounded-xl text-xs shadow-md transition mt-2">
+                Ingresar al Sistema
+            </button>
+        </form>
+        <div class="mt-6 text-center text-[11px] text-slate-400">
+            <p>Credenciales de prueba: Usuario: <strong>admin</strong> | Contraseña: <strong>1234</strong></p>
+        </div>
+    </div>
+</body>
+</html>
+<?php 
+exit(); // Detiene la ejecución para que no se muestre el resto de la página si no hay sesión
+endif;
 
 // -------------------------------------------------------------
 // 1. ACCIONES DE CREAR (INSERT) Y ACTUALIZAR (UPDATE)
@@ -49,7 +136,6 @@ if (isset($_POST['hacer_reserva'])) {
     $mensaje_exito = "¡Reserva confirmada con éxito!";
 }
 if (isset($_POST['enviar_cuestionario'])) {
-    // Recibimos las 7 abiertas (textos) y las 3 de opción múltiple
     $a1 = $_POST['a1']; $a2 = $_POST['a2']; $a3 = $_POST['a3']; $a4 = $_POST['a4']; 
     $a5 = $_POST['a5']; $a6 = $_POST['a6']; $a7 = $_POST['a7'];
     $m1 = $_POST['m1']; $m2 = $_POST['m2']; $m3 = $_POST['m3'];
@@ -140,7 +226,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             top: 0;
             z-index: 1000;
         }
-        .header-top { display: flex; align-items: center; }
+        .header-top { display: flex; align-items: center; justify-content: space-between; }
         .logo-container { display: flex; align-items: center; gap: 14px; }
         .logo-img { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
         .logo-text { font-size: 1.8rem; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; }
@@ -171,6 +257,12 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
                     <span class="logo-text">Sabor Ofertin</span>
                     <span class="text-[10px] font-semibold text-red-200 tracking-widest block uppercase">Sistema de Restaurante & POS Conectado a Cloud</span>
                 </div>
+            </div>
+            <!-- Botón de Cerrar Sesión -->
+            <div>
+                <a href="index.php?logout=true" class="bg-white/20 hover:bg-white text-white hover:text-wine border border-white/40 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </a>
             </div>
         </div>
         
@@ -469,7 +561,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <?php while($row = $resultado_contacto->fetch_assoc()): ?>
                 <div class="border rounded-xl p-6 relative bg-white">
-                    <a href="index.php?eliminar_contacto=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
+                    <a href="index.php?eliminar_contacto=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
                     <h3 class="font-bold text-base text-slate-900 mb-2"><?= $row['canal'] ?></h3>
                     <p class="text-slate-600 text-xs"><?= $row['info'] ?></p>
                 </div>
@@ -477,7 +569,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             </div>
         </section>
 
-        <!-- 10. CUESTIONARIO (7 PREGUNTAS ABIERTAS Y 3 DE OPCIÓN MÚLTIPLE) -->
+        <!-- 10. CUESTIONARIO -->
         <section id="vista-cuestionario" class="vista-seccion bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="text-xl font-extrabold text-slate-900 mb-6">📊 Cuestionario de Satisfacción</h2>
             <form method="POST" class="bg-slate-50 p-6 rounded-xl border flex flex-col gap-5">
@@ -598,11 +690,9 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
 
     </main>
 
-    <!-- PIE DE PÁGINA (FOOTER) CON HIPERVÍNCULOS A REDES SOCIALES Y DIRECCIÓN -->
+    <!-- PIE DE PÁGINA (FOOTER) -->
     <footer class="bg-wine text-white py-6 px-4 border-t-4 border-red-900 mt-auto text-center text-xs">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-            
-            <!-- Dirección / Ubicación con enlace simulado -->
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-location-dot text-red-200"></i>
                 <a href="https://maps.google.com" target="_blank" class="hover:underline text-red-100 font-medium">
@@ -610,7 +700,6 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
                 </a>
             </div>
 
-            <!-- Redes Sociales con hipervínculos -->
             <div class="flex items-center gap-6">
                 <a href="https://facebook.com" target="_blank" class="hover:text-red-200 transition flex items-center gap-1.5 font-semibold">
                     <i class="fa-brands fa-facebook text-sm"></i> Facebook
