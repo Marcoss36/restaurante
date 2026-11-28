@@ -29,11 +29,11 @@ if (isset($_GET['logout'])) {
     exit();
 }
 
-// Si no ha iniciado sesión, detenemos la carga del sistema y mostramos el Login
+// Si no ha iniciado sesión, detenemos la carga del sistema y mostramos el Login con fondo rojo/vino
 if (!isset($_SESSION['autenticado']) || $_SESSION['autenticado'] !== true):
 ?>
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-50">
+<html lang="es" class="h-full bg-wine">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -53,8 +53,8 @@ if (!isset($_SESSION['autenticado']) || $_SESSION['autenticado'] !== true):
         }
     </script>
 </head>
-<body class="h-full flex items-center justify-center bg-slate-100 px-4">
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+<body class="h-full flex items-center justify-center bg-gradient-to-br from-wine via-[#7f1d1d] to-red-950 px-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-2xl border border-red-100 p-8">
         <div class="text-center mb-8">
             <img src="logo.png" alt="Logo" class="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-wine shadow-md" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'">
             <h1 class="text-2xl font-extrabold text-slate-900">Sabor Ofertin</h1>
@@ -87,7 +87,7 @@ if (!isset($_SESSION['autenticado']) || $_SESSION['autenticado'] !== true):
 </body>
 </html>
 <?php 
-exit(); // Detiene la ejecución para que no se muestre el resto de la página si no hay sesión
+exit(); 
 endif;
 
 // -------------------------------------------------------------
