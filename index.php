@@ -414,7 +414,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
                 <div class="border rounded-xl p-6 shadow-sm relative bg-white">
                     <a href="index.php?eliminar_chef=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
                     <h3 class="font-bold text-base text-slate-900 mb-2"><?= $row['nombre'] ?></h3>
-                    <p class="text-slate-600 text-xs"><?><?= $row['bio'] ?></p>
+                    <p class="text-slate-600 text-xs"><?= $row['bio'] ?></p>
                 </div>
                 <?php endwhile; ?>
             </div>
@@ -469,7 +469,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <?php while($row = $resultado_contacto->fetch_assoc()): ?>
                 <div class="border rounded-xl p-6 relative bg-white">
-                    <a href="index.php?eliminar_contacto=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
+                    <a href="index.php?eliminar_contacto=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
                     <h3 class="font-bold text-base text-slate-900 mb-2"><?= $row['canal'] ?></h3>
                     <p class="text-slate-600 text-xs"><?= $row['info'] ?></p>
                 </div>
