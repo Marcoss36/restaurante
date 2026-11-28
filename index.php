@@ -49,10 +49,15 @@ if (isset($_POST['hacer_reserva'])) {
     $mensaje_exito = "¡Reserva confirmada con éxito!";
 }
 if (isset($_POST['enviar_cuestionario'])) {
-    $p1 = $_POST['p1']; $p2 = $_POST['p2']; $p3 = $_POST['p3']; $p4 = $_POST['p4']; $p5 = $_POST['p5'];
-    $p6 = $_POST['p6']; $p7 = $_POST['p7']; $p8 = $_POST['p8']; $p9 = $_POST['p9']; $p10 = $_POST['p10'];
+    // Recibimos las 7 abiertas (textos) y las 3 de opción múltiple
+    $a1 = $_POST['a1']; $a2 = $_POST['a2']; $a3 = $_POST['a3']; $a4 = $_POST['a4']; 
+    $a5 = $_POST['a5']; $a6 = $_POST['a6']; $a7 = $_POST['a7'];
+    $m1 = $_POST['m1']; $m2 = $_POST['m2']; $m3 = $_POST['m3'];
+
     $stmt = $conexion->prepare("INSERT INTO cuestionario_respuestas (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) VALUES (?,?,?,?,?,?,?,?,?,?)");
-    $stmt->bind_param("iiiiiiiiii", $p1, $p2, $p3, $p4, $p5, $p6, $p7, $p8, $p9, $p10); $stmt->execute(); $stmt->close();
+    $stmt->bind_param("ssssssssss", $a1, $a2, $a3, $a4, $a5, $a6, $a7, $m1, $m2, $m3); 
+    $stmt->execute(); 
+    $stmt->close();
     $mensaje_exito = "¡Cuestionario guardado con éxito!";
 }
 if (isset($_POST['realizar_pedido'])) {
@@ -409,7 +414,7 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
                 <div class="border rounded-xl p-6 shadow-sm relative bg-white">
                     <a href="index.php?eliminar_chef=<?= $row['id'] ?>" onclick="return confirm('¿Eliminar?')" class="absolute top-4 right-4 bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️</a>
                     <h3 class="font-bold text-base text-slate-900 mb-2"><?= $row['nombre'] ?></h3>
-                    <p class="text-slate-600 text-xs"><?= $row['bio'] ?></p>
+                    <p class="text-slate-600 text-xs"><?><?= $row['bio'] ?></p>
                 </div>
                 <?php endwhile; ?>
             </div>
@@ -472,21 +477,81 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             </div>
         </section>
 
-        <!-- 10. CUESTIONARIO -->
+        <!-- 10. CUESTIONARIO (7 PREGUNTAS ABIERTAS Y 3 DE OPCIÓN MÚLTIPLE) -->
         <section id="vista-cuestionario" class="vista-seccion bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="text-xl font-extrabold text-slate-900 mb-6">📊 Cuestionario de Satisfacción</h2>
-            <form method="POST" class="bg-slate-50 p-6 rounded-xl border flex flex-col gap-4">
-                <?php for($i=1; $i<=10; $i++): ?>
+            <form method="POST" class="bg-slate-50 p-6 rounded-xl border flex flex-col gap-5">
+                
+                <h3 class="text-sm font-bold text-wine uppercase border-b pb-2">I. Preguntas Abiertas</h3>
+                
                 <div class="border-b pb-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-2"><?= $i ?>. ¿Cómo califica este aspecto de nuestro servicio (1 al 5)?</label>
-                    <div class="flex gap-4 text-xs font-semibold">
-                        <?php for($j=1; $j<=5; $j++): ?>
-                        <label><input type="radio" name="p<?= $i ?>" value="<?= $j ?>" <?= $j==5?'checked':'' ?>> <?= $j ?></label>
-                        <?php endfor; ?>
-                    </div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">1. ¿Qué platillo fue tu favorito y por qué?</label>
+                    <textarea name="a1" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
                 </div>
-                <?php endfor; ?>
-                <button type="submit" name="enviar_cuestionario" class="bg-wine text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow w-max">Enviar Cuestionario a DB</button>
+                
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">2. ¿Cómo describirías la atención y amabilidad de nuestro personal?</label>
+                    <textarea name="a2" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">3. ¿Qué sugerencias tienes para mejorar la limpieza e higiene del restaurante?</label>
+                    <textarea name="a3" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">4. ¿Qué opinas de los precios en relación con la porción y calidad de los alimentos?</label>
+                    <textarea name="a4" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">5. ¿Cómo calificarías el tiempo de espera desde que ordenaste hasta que recibiste tus alimentos?</label>
+                    <textarea name="a5" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">6. ¿Qué platillos o bebidas te gustaría que agreguemos al menú próximamente?</label>
+                    <textarea name="a6" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">7. ¿Tienes algún comentario general o felicitación especial que quieras compartir?</label>
+                    <textarea name="a7" rows="2" placeholder="Escribe tu respuesta..." required class="w-full p-2.5 border rounded-xl text-xs bg-white"></textarea>
+                </div>
+
+                <h3 class="text-sm font-bold text-wine uppercase border-b pb-2 pt-2">II. Preguntas de Opción Múltiple</h3>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">8. ¿Cómo te enteraste de nuestro restaurante Sabor Ofertin?</label>
+                    <select name="m1" class="w-full p-2.5 border rounded-xl text-xs bg-white font-semibold">
+                        <option value="Redes Sociales">Redes Sociales (Facebook, Instagram, TikTok)</option>
+                        <option value="Recomendacion de un amigo">Recomendación de un amigo o familiar</option>
+                        <option value="Pasando por el lugar">Pasando por el lugar / Ubicación física</option>
+                        <option value="Otro">Otro medio</option>
+                    </select>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">9. ¿Con qué frecuencia nos visitas?</label>
+                    <select name="m2" class="w-full p-2.5 border rounded-xl text-xs bg-white font-semibold">
+                        <option value="Es mi primera vez">Es mi primera vez</option>
+                        <option value="Ocasional (Una vez al mes)">Ocasional (Una vez al mes)</option>
+                        <option value="Frecuente (Una vez por semana)">Frecuente (Una vez por semana)</option>
+                        <option value="Muy frecuente (Varias veces por semana)">Muy frecuente (Varias veces por semana)</option>
+                    </select>
+                </div>
+
+                <div class="border-b pb-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">10. ¿Recomendarías Sabor Ofertin a otras personas?</label>
+                    <select name="m3" class="w-full p-2.5 border rounded-xl text-xs bg-white font-semibold">
+                        <option value="Definitivamente si">Definitivamente sí</option>
+                        <option value="Tal vez">Tal vez</option>
+                        <option value="No estoy seguro">No estoy seguro</option>
+                        <option value="No lo recomendaria">No lo recomendaría</option>
+                    </select>
+                </div>
+
+                <button type="submit" name="enviar_cuestionario" class="bg-wine text-white font-bold px-6 py-3 rounded-xl text-xs shadow w-max hover:bg-wine-hover transition">Enviar Cuestionario a DB</button>
             </form>
         </section>
 
@@ -520,7 +585,6 @@ $resultado_pedidos = $conexion->query("SELECT * FROM pedidos ORDER BY id DESC");
             <div id="resultadoMultimedia" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                 <div class="border p-4 rounded-xl">
                     <h3 class="font-bold text-sm mb-2">Video Institucional (YouTube)</h3>
-                    <!-- Video actualizado de YouTube -->
                     <div class="aspect-w-16 aspect-h-9">
                         <iframe class="w-full h-64 rounded-lg" src="https://www.youtube.com/embed/6fhAchG-jcw" title="Video de Restaurantes" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     </div>
